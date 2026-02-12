@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>FarmNote - Versi Latihan</title>
+
+<!-- =======================
+     BAGIAN CSS (TAMPILAN)
+     ======================= -->
+<style>
+/* Mengatur tampilan dasar halaman */
+body{
+  font-family: Arial;
+  background: linear-gradient(#dff5e1,#b7e4c7);
+  margin:0;
+  padding:20px;
+}
+
+/* Judul */
+h1{
+  text-align:center;
+  color:#2d6a4f;
+}
+
+/* Card / kotak */
+.card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  max-width:400px;
+  margin:15px auto;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* Input dan select */
+input,select{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+/* Tombol */
+button{
+  width:100%;
+  padding:12px;
+  background:#40916c;
+  color:white;
+  border:none;
+  border-radius:8px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+/* Hover tombol */
+button:hover{
+  background:#2d6a4f;
+}
+
+/* List riwayat */
+#riwayat li{
+  background:#f1faee;
+  margin:8px 0;
+  padding:10px;
+  border-radius:8px;
+  list-style:none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌱 FarmNote (Versi Belajar)</h1>
+
+<!-- =======================
+     FORM INPUT DATA
+     ======================= -->
+<div class="card">
+<h3>Input Produksi</h3>
+
+<!-- TODO: Murid bisa tambahkan validasi required -->
+<input id="tanggal" type="date">
+
+<!-- TODO: Bisa ditambah option ternak lain -->
+<select id="ternak">
+  <option>Ayam</option>
+  <option>Kambing</option>
+  <option>Domba</option>
+  <option>Ikan</option>
+</select>
+
+<!-- TODO: Tambahkan validasi agar tidak boleh kosong -->
+<input id="jumlah" type="number" placeholder="Jumlah produksi">
+
+<input id="catatan" placeholder="Catatan kondisi">
+
+<button onclick="simpan()">Simpan Data</button>
+</div>
+
+<!-- =======================
+     RIWAYAT DATA
+     ======================= -->
+<div class="card">
+<h3>📋 Riwayat Produksi</h3>
+<ul id="riwayat"></ul>
+</div>
+
+<script>
+
+/*
+====================================================
+VERSI INI TANPA FIREBASE (AMAN UNTUK PUBLIC GITHUB)
+====================================================
+
+Firebase dihapus karena:
+- Tidak boleh upload API key asli ke public
+- Tidak boleh expose databaseURL
+- Tidak boleh expose projectId asli
+
+Sebagai gantinya kita pakai LocalStorage.
+*/
+
+// Ambil elemen
+const tanggalEl = document.getElementById("tanggal");
+const ternakEl = document.getElementById("ternak");
+const jumlahEl = document.getElementById("jumlah");
+const catatanEl = document.getElementById("catatan");
+const list = document.getElementById("riwayat");
+
+// ===============================
+// FUNGSI SIMPAN DATA (LOCAL)
+// ===============================
+function simpan(){
+
+  // TODO: Tambahkan validasi input sebelum menyimpan
+
+  const data = {
+    tanggal: tanggalEl.value,
+    ternak: ternakEl.value,
+    jumlah: jumlahEl.value,
+    catatan: catatanEl.value
+  };
+
+  // Ambil data lama dari localStorage
+  let semuaData = JSON.parse(localStorage.getItem("produksi")) || [];
+
+  // Tambahkan data baru
+  semuaData.push(data);
+
+  // Simpan kembali ke localStorage
+  localStorage.setItem("produksi", JSON.stringify(semuaData));
+
+  alert("Data tersimpan (local) 🌱");
+
+  // Reset input
+  tanggalEl.value="";
+  jumlahEl.value="";
+  catatanEl.value="";
+
+  tampilkanData();
+}
+
+// ===============================
+// FUNGSI TAMPILKAN DATA
+// ===============================
+function tampilkanData(){
+
+  list.innerHTML="";
+
+  let semuaData = JSON.parse(localStorage.getItem("produksi")) || [];
+
+  if(semuaData.length === 0){
+    list.innerHTML="<li>Belum ada data</li>";
+    return;
+  }
+
+  // TODO: Murid bisa tambahkan fitur hapus/edit di sini
+
+  semuaData.forEach((d)=>{
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <b>${d.ternak}</b><br>
+      📅 ${d.tanggal}<br>
+      🥚 Produksi: ${d.jumlah}<br>
+      📝 ${d.catatan}
+    `;
+    list.appendChild(li);
+  });
+}
+
+// Jalankan saat pertama kali halaman dibuka
+tampilkanData();
+
+</script>
+
+</body>
+</html>
